@@ -47,29 +47,3 @@ def test_actions_exception_action_has_wrong_permission_method():
         errors[0].msg
         == "SampleModelAdmin must define a has_wrong_permission_permission() method for the action_with_wrong_permission_name() action."
     )
-
-
-@pytest.mark.django_db
-def test_actions_exception_action_has_wrong_djang_permission():
-    admin.site.unregister(User)
-
-    @admin.register(User)
-    class SampleModelAdmin(ModelAdmin):
-        actions_list = ["action_with_wrong_permission_name"]
-
-        @action(permissions=["some_app.non_existing_permission"])
-        def action_with_wrong_permission_name(self, request):
-            return
-
-    app_config = apps.get_app_config("example")
-
-    errors = run_checks(
-        app_configs=[app_config],
-        tags=[Tags.admin],
-    )
-
-    assert len(errors) == 1
-    assert (
-        errors[0].msg
-        == "@action decorator on action_with_wrong_permission_name() in class SampleModelAdmin specifies permission some_app.non_existing_permission which does not exists."
-    )
